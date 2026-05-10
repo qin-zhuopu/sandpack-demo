@@ -49,7 +49,7 @@ export function SandpackDemo({ bundlerURL }: SandpackDemoProps) {
 
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header style={{
+      <header data-testid="demo-header" style={{
         padding: '16px',
         background: '#1a1a1a',
         color: 'white',
@@ -58,7 +58,7 @@ export function SandpackDemo({ bundlerURL }: SandpackDemoProps) {
         alignItems: 'center'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-          <h2 style={{ margin: 0 }}>Sandpack Bundler Demo</h2>
+          <h2 data-testid="demo-title" style={{ margin: 0 }}>Sandpack Bundler Demo</h2>
           <nav style={{ display: 'flex', gap: '10px' }}>
             <a
               href="/"
@@ -88,7 +88,7 @@ export function SandpackDemo({ bundlerURL }: SandpackDemoProps) {
             </a>
           </nav>
         </div>
-        <div style={{ fontSize: '14px', opacity: 0.8 }}>
+        <div data-testid="demo-bundler-info" style={{ fontSize: '14px', opacity: 0.8 }}>
           Bundler: {bundlerURL || 'default (online)'}
         </div>
       </header>
@@ -117,13 +117,17 @@ export function SandpackDemo({ bundlerURL }: SandpackDemoProps) {
           }}
         >
           <SandpackLayout>
-            <SandpackCodeEditor style={{ height: '100%' }} />
-            <SandpackPreview
-              showOpenInCodeSandbox={false}
-              showRefreshButton
-              showSandpackErrorOverlay
-              style={{ height: '100%' }}
-            />
+            <div data-testid="code-editor-wrapper">
+              <SandpackCodeEditor style={{ height: '100%' }} />
+            </div>
+            <div data-testid="preview-wrapper">
+              <SandpackPreview
+                showOpenInCodeSandbox={false}
+                showRefreshButton
+                showSandpackErrorOverlay
+                style={{ height: '100%' }}
+              />
+            </div>
           </SandpackLayout>
         </SandpackProvider>
       </div>

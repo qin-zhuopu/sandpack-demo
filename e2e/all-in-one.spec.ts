@@ -22,27 +22,27 @@ test.describe('Sandpack Demo - 完整测试', () => {
   });
 
   test('2. 主标题可见', async () => {
-    await expect(page.getByText('Sandpack Bundler Demo')).toBeVisible();
+    await expect(page.getByTestId('demo-title')).toBeVisible();
   });
 
   test('3. Bundler URL 信息显示', async () => {
-    await expect(page.locator('header >> text=/Bundler:/')).toBeVisible();
+    await expect(page.getByTestId('demo-bundler-info')).toBeVisible();
   });
 
   test('4. Header 样式检查', async () => {
-    const header = page.locator('header');
-    // 使用 backgroundColor 而不是 background
+    const header = page.getByTestId('demo-header');
     const bgColor = await header.evaluate(el => window.getComputedStyle(el).backgroundColor);
     expect(bgColor).toBe('rgb(26, 26, 26)');
   });
 
   test('5. 代码编辑器加载', async () => {
-    const editor = page.locator('.cm-content').or(page.locator('[class*="CodeEditor"]'));
-    await expect(editor.first()).toBeVisible({ timeout: 20000 });
+    const editorWrapper = page.getByTestId('code-editor-wrapper').locator('.cm-content').first();
+    await expect(editorWrapper).toBeVisible({ timeout: 20000 });
   });
 
   test('6. 预览 iframe 存在', async () => {
-    await expect(page.locator('iframe').first()).toBeAttached();
+    const previewWrapper = page.getByTestId('preview-wrapper');
+    await expect(previewWrapper.locator('iframe').first()).toBeAttached();
   });
 
   test('7. 主容器渲染', async () => {
@@ -51,21 +51,21 @@ test.describe('Sandpack Demo - 完整测试', () => {
 
   test('8. 响应式 - 桌面', async () => {
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await expect(page.getByText('Sandpack Bundler Demo')).toBeVisible();
+    await expect(page.getByTestId('demo-title')).toBeVisible();
   });
 
   test('9. 响应式 - 平板', async () => {
     await page.setViewportSize({ width: 768, height: 1024 });
-    await expect(page.getByText('Sandpack Bundler Demo')).toBeVisible();
+    await expect(page.getByTestId('demo-title')).toBeVisible();
   });
 
   test('10. 响应式 - 手机', async () => {
     await page.setViewportSize({ width: 375, height: 667 });
-    await expect(page.getByText('Sandpack Bundler Demo')).toBeVisible();
+    await expect(page.getByTestId('demo-title')).toBeVisible();
   });
 
   test('11. 按钮元素存在', async () => {
-    const buttons = page.locator('button');
+    const buttons = page.getByRole('button');
     const count = await buttons.count();
     expect(count).toBeGreaterThan(0);
   });

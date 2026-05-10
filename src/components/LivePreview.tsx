@@ -132,7 +132,7 @@ root.render(React.createElement(LiveComponent));
 
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header style={{
+      <header data-testid="live-header" style={{
         padding: '12px 20px',
         background: '#1a1a1a',
         color: 'white',
@@ -143,12 +143,12 @@ root.render(React.createElement(LiveComponent));
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <a href="/" style={{ color: 'white', textDecoration: 'none', fontSize: '14px' }}>← 返回</a>
-          <h2 style={{ margin: 0 }}>🔴 Live Preview</h2>
-          <span style={{ fontSize: '12px', opacity: 0.7 }}>
+          <h2 data-testid="live-title" style={{ margin: 0 }}>🔴 Live Preview</h2>
+          <span data-testid="live-file-path" style={{ fontSize: '12px', opacity: 0.7 }}>
             文件: user-components/LiveComponent.tsx
           </span>
         </div>
-        <div style={{ fontSize: '12px', opacity: 0.7 }}>
+        <div data-testid="live-update-time" style={{ fontSize: '12px', opacity: 0.7 }}>
           {lastUpdate && `更新: ${lastUpdate.toLocaleTimeString()}`}
           {isLoading && ' (加载中...)'}
         </div>
@@ -170,20 +170,24 @@ root.render(React.createElement(LiveComponent));
           }}
         >
           <SandpackLayout>
-            <SandpackCodeEditor
-              customStyle={{
-                height: '100%',
-                fontSize: '14px',
-              }}
-              initCode={code}
-              onCodeUpdate={handleCodeUpdate}
-            />
-            <SandpackPreview
-              showOpenInCodeSandbox={false}
-              showRefreshButton={false}
-              showSandpackErrorOverlay
-              customStyle={{ height: '100%' }}
-            />
+            <div data-testid="live-code-editor-wrapper">
+              <SandpackCodeEditor
+                customStyle={{
+                  height: '100%',
+                  fontSize: '14px',
+                }}
+                initCode={code}
+                onCodeUpdate={handleCodeUpdate}
+              />
+            </div>
+            <div data-testid="live-preview-wrapper">
+              <SandpackPreview
+                showOpenInCodeSandbox={false}
+                showRefreshButton={false}
+                showSandpackErrorOverlay
+                customStyle={{ height: '100%' }}
+              />
+            </div>
           </SandpackLayout>
         </SandpackProvider>
       </div>
