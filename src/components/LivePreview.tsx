@@ -8,10 +8,9 @@ import {
 
 interface LivePreviewProps {
   bundlerURL?: string;
-  watchPath?: string;  // 要监听的文件路径
 }
 
-// 默认组件模板
+// 默认组件
 const DEFAULT_COMPONENT = `import React from 'react';
 
 export default function LiveComponent() {
@@ -32,8 +31,9 @@ export default function LiveComponent() {
       justifyContent: 'center',
       gap: '16px'
     }}>
-      <h2 style={{ margin: 0 }}>Live Preview! 🚀</h2>
-      <p>编辑下方的代码，预览会实时更新</p>
+      <h2 style={{ margin: 0 }}>Live Preview! 🔴</h2>
+      <p>编辑 user-components/LiveComponent.tsx 文件</p>
+      <p>保存后预览会自动更新</p>
       <button
         onClick={() => setCount(c => c + 1)}
         style={{
@@ -54,15 +54,15 @@ export default function LiveComponent() {
 }
 `;
 
-export function LivePreview({ bundlerURL, watchPath = './LiveComponent.tsx' }: LivePreviewProps) {
+export function LivePreview({ bundlerURL }: LivePreviewProps) {
   const [code, setCode] = useState(DEFAULT_COMPONENT);
-  const [isConnected, setIsConnected] = useState(false);
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // 从服务器获取文件内容
+  // 获取文件内容
   const fetchFile = useCallback(async () => {
     try {
-      const response = await fetch(`/api/file?path=${encodeURIComponent(watchPath)}`);
+      const response = await fetch('/api/file?path=LiveComponent.tsx');
       if (response.ok) {
         const text = await response.text();
         if (text) {
@@ -72,42 +72,45 @@ export function LivePreview({ bundlerURL, watchPath = './LiveComponent.tsx' }: L
       }
     } catch (err) {
       console.log('使用默认代码');
+    } finally {
+      setIsLoading(false);
     }
-  }, [watchPath]);
+  }, []);
 
   // 初始加载
   useEffect(() => {
     fetchFile();
   }, [fetchFile]);
 
-  // 轮询文件更新
+  // SSE 连接获取实时更新
   useEffect(() => {
-    const interval = setInterval(async () => {
+    const eventSource = new EventSource('/api/events');
+
+    eventSource.onmessage = (event) => {
       try {
-        const response = await fetch(`/api/file?path=${encodeURIComponent(watchPath)}&t=${Date.now()}`);
-        if (response.ok) {
-          const text = await response.text();
-          if (text && text !== code) {
-            setCode(text);
-            setLastUpdate(new Date());
-          }
+        const data = JSON.parse(event.data);
+        if (data.type === 'update' && data.path === 'LiveComponent.tsx') {
+          console.log('📝 文件已更新，重新获取...');
+          fetchFile();
         }
       } catch (err) {
-        // 忽略错误
+        // 忽略解析错误
       }
-    }, 1000); // 每秒检查一次
+    };
 
-    return () => clearInterval(interval);
-  }, [watchPath, code]);
+    return () => {
+      eventSource.close();
+    };
+  }, [fetchFile]);
 
-  // 保存代码到服务器
-  const saveCode = async (newCode: string) => {
+  // 保存代码
+  const handleCodeUpdate = async (newCode: string) => {
     setCode(newCode);
     try {
       const response = await fetch('/api/file', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: watchPath, code: newCode }),
+        body: JSON.stringify({ path: 'LiveComponent.tsx', code: newCode }),
       });
       if (response.ok) {
         setLastUpdate(new Date());
@@ -116,6 +119,16 @@ export function LivePreview({ bundlerURL, watchPath = './LiveComponent.tsx' }: L
       console.error('保存失败:', err);
     }
   };
+
+  // 构建完整的 App 代码
+  const appCode = `import React from 'react';
+import { createRoot } from 'react-dom/client';
+
+${code}
+
+const root = createRoot(document.getElementById('root'));
+root.render(React.createElement(LiveComponent));
+`;
 
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -129,13 +142,15 @@ export function LivePreview({ bundlerURL, watchPath = './LiveComponent.tsx' }: L
         borderBottom: '1px solid #333'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <a href="/" style={{ color: 'white', textDecoration: 'none', fontSize: '14px' }}>← 返回</a>
           <h2 style={{ margin: 0 }}>🔴 Live Preview</h2>
           <span style={{ fontSize: '12px', opacity: 0.7 }}>
-            文件: {watchPath}
+            文件: user-components/LiveComponent.tsx
           </span>
         </div>
         <div style={{ fontSize: '12px', opacity: 0.7 }}>
           {lastUpdate && `更新: ${lastUpdate.toLocaleTimeString()}`}
+          {isLoading && ' (加载中...)'}
         </div>
       </header>
 
@@ -145,24 +160,13 @@ export function LivePreview({ bundlerURL, watchPath = './LiveComponent.tsx' }: L
           theme="dark"
           files={{
             '/App.tsx': {
-              code: `import React from 'react';
-import { createRoot } from 'react-dom/client';
-${code}
-
-const root = createRoot(document.getElementById('root'));
-root.render(React.createElement(LiveComponent));
-`,
+              code: appCode,
             },
           }}
           options={{
             bundlerURL,
             autorun: true,
             recompileMode: 'immediate',
-          }}
-          onMessage={(msg) => {
-            if (msg.type === 'initialized') {
-              setIsConnected(true);
-            }
           }}
         >
           <SandpackLayout>
@@ -171,13 +175,8 @@ root.render(React.createElement(LiveComponent));
                 height: '100%',
                 fontSize: '14px',
               }}
-              onCodeUpdate={(newCode) => {
-                // 提取组件代码部分
-                const match = newCode.match(/export default function[\s\S]+/);
-                if (match) {
-                  saveCode(match[0]);
-                }
-              }}
+              initCode={code}
+              onCodeUpdate={handleCodeUpdate}
             />
             <SandpackPreview
               showOpenInCodeSandbox={false}
