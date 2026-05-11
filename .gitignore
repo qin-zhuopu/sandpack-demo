@@ -24,3 +24,10 @@ npm-debug.log*
 
 # Claude
 .claude-trace/
+
+# Test cache
+tests/.vite-port-cache.json
+debug-sandpack.png
+page-screenshot.png
+test-results/
+playwright-report/

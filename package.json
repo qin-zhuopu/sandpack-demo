@@ -5,12 +5,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:e2e": "node tests/cdp-client.js"
+    "test:e2e": "npx playwright test",
+    "test:e2e:list": "node -e \"const fs=require('fs');fs.readdirSync('tests/e2e').filter(f=>f.endsWith('.spec.js')).forEach(f=>console.log(f.padEnd(35)+' -> npm run test:e2e -- tests/e2e/'+f))\""
   },
   "dependencies": {
     "@codesandbox/sandpack-react": "^2.20.0",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^7.15.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.59.1",
